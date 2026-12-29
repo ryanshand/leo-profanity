@@ -10,7 +10,8 @@ For local development, add the checkout as a local package in Xcode or use
 `.package(path: "../leo-profanity-swift")` with package identity
 `leo-profanity-swift` in the consuming target.
 
-To use the public branch now, follow the [SwiftPM example](../README.md#swift-package-manager). Once tag `2.0.0` is published, pin it in your manifest's dependencies.
+To use the published package, add this dependency to your manifest as shown
+in the [SwiftPM example](../README.md#swift-package-manager).
 
 ```swift
 .package(url: "https://github.com/ryanshand/leo-profanity.git", exact: "2.0.0")
@@ -23,8 +24,7 @@ Add the library to your target's dependencies.
 ```
 
 In Xcode, choose Add Package Dependencies, enter the same URL, select Exact
-Version 2.0.0 once available, and link LeoProfanity. The Swift sources live on the
-`swift-package` branch. Upstream JavaScript tags may lack the manifest.
+Version 2.0.0, and link LeoProfanity to your app target.
 
 ## Usage
 

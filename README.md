@@ -25,7 +25,7 @@ Use a **Swift 6.0 or later** toolchain. The core library uses the Swift standard
 ### Xcode
 
 1. Choose **File → Add Package Dependencies** and enter `https://github.com/ryanshand/leo-profanity.git`.
-2. Select **Branch** and enter `master` to try the current code. Once the Swift tag is published, select **Exact Version** and enter `2.0.0` for a reproducible build.
+2. Select **Exact Version** and enter `2.0.0`.
 3. Add the **LeoProfanity** library to your app target. In a Swift file, write `import LeoProfanity`.
 
 ### Swift Package Manager
@@ -39,7 +39,7 @@ import PackageDescription
 let package = Package(
     name: "FilterDemo",
     dependencies: [
-        .package(url: "https://github.com/ryanshand/leo-profanity.git", branch: "master")
+        .package(url: "https://github.com/ryanshand/leo-profanity.git", exact: "2.0.0")
     ],
     targets: [
         .executableTarget(
@@ -50,7 +50,7 @@ let package = Package(
 )
 ```
 
-After the tag is available, replace `branch: "master"` with `exact: "2.0.0"`. The upstream JavaScript tags predate the Swift manifest.
+This pins the demo to [LeoProfanity 2.0.0](https://github.com/ryanshand/leo-profanity/releases/tag/2.0.0).
 
 ## Preview a message on device
 
