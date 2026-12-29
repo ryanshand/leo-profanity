@@ -1,6 +1,142 @@
-# leo-profanity
+# LeoProfanity for Swift
 
-**Swift Package Manager** — [Install and use LeoProfanity for Swift](docs/Swift.md). The offline Swift library supports checking, masking, match reporting, custom dictionaries and allowlists. See the [license and dictionary credits](docs/Swift.md#attribution-and-redistribution).
+Check a message for words on a list, show a masked preview, or find exactly which words matched. LeoProfanity runs **on device**. The Swift library bundles 253 English entries and has no external dependencies. It makes no network calls and does not log or store your text.
+
+This fork adds Swift to [jojoee/leo-profanity](https://github.com/jojoee/leo-profanity). Looking for npm or TypeScript? [Jump to the original JavaScript documentation](#upstream-javascript-documentation).
+
+```swift
+import LeoProfanity
+
+let filter = ProfanityFilter()
+let message = "Oh SHIT, not this shit again."
+
+print(filter.check(message))                                   // true
+print(filter.badWordsUsed(in: message))                        // ["SHIT", "shit"]
+print(filter.clean(message))                                   // Oh ****, not this **** again.
+print(filter.clean(message, replacement: "•", keepingFirst: 1)) // Oh S•••, not this s••• again.
+```
+
+`check` stops at the first match. `badWordsUsed(in:)` keeps the original spelling, order and repeats. `clean` returns a new string, leaving the input untouched.
+
+## Add LeoProfanity to an app
+
+Use a **Swift 6.0 or later** toolchain. The core library uses the Swift standard library. It builds for iOS, macOS, watchOS, tvOS and visionOS. The manifest leaves minimum OS versions to SwiftPM. The SwiftUI example below targets iOS. The Node.js requirements further down apply only to JavaScript.
+
+### Xcode
+
+1. Choose **File → Add Package Dependencies** and enter `https://github.com/ryanshand/leo-profanity.git`.
+2. Select **Branch** and enter `master` to try the current code. Once the Swift tag is published, select **Exact Version** and enter `2.0.0` for a reproducible build.
+3. Add the **LeoProfanity** library to your app target. In a Swift file, write `import LeoProfanity`.
+
+### Swift Package Manager
+
+For an existing package, copy the dependency and target product into the corresponding arrays in `Package.swift`. To try a standalone example, use this complete manifest and save the first example above as `Sources/FilterDemo/main.swift`. Run `swift run FilterDemo`.
+
+```swift
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "FilterDemo",
+    dependencies: [
+        .package(url: "https://github.com/ryanshand/leo-profanity.git", branch: "master")
+    ],
+    targets: [
+        .executableTarget(
+            name: "FilterDemo",
+            dependencies: [.product(name: "LeoProfanity", package: "leo-profanity")]
+        )
+    ]
+)
+```
+
+After the tag is available, replace `branch: "master"` with `exact: "2.0.0"`. The upstream JavaScript tags predate the Swift manifest.
+
+## Preview a message on device
+
+Add this view to your iOS app and present `MessagePreview()` from your existing SwiftUI view. The editable draft stays in local state. The preview updates as you type, including in airplane mode. This example adds a community rule for spoilers to the default English list.
+
+```swift
+import SwiftUI
+import LeoProfanity
+
+struct MessagePreview: View {
+    @State private var draft = "Spoiler, the butler did it."
+
+    private static let filter: ProfanityFilter = {
+        var filter = ProfanityFilter()
+        filter.add("spoiler")
+        return filter
+    }()
+
+    var body: some View {
+        Form {
+            Section("Draft") {
+                TextField("Message", text: $draft)
+            }
+            Section("Filtered preview") {
+                Text(verbatim: Self.filter.clean(draft, replacement: "•"))
+            }
+        }
+    }
+}
+```
+
+| Draft | Filtered preview |
+| --- | --- |
+| Spoiler, the butler did it. | •••••••, the butler did it. |
+| No spoilers here. | No spoilers here. |
+| SPOILER! | SPOILER! |
+
+The view only displays a preview. If you want to save or send the masked text, use the string returned by `clean` in your save or send action. The draft still contains the original input.
+
+## Customize the filter
+
+Start with `ProfanityFilter()` to extend English or `ProfanityFilter(words: [])` for your own rules. Each filter is a `Sendable` value. A copy can have different rules without changing the original.
+
+```swift
+import LeoProfanity
+
+var chat = ProfanityFilter(words: [])
+chat.add(["spoiler", "leak"])
+chat.allow("leak")
+print(chat.clean("Spoiler, LEAK.")) // *******, LEAK.
+
+chat.disallow("leak")
+chat.remove("spoiler")
+print(chat.clean("Spoiler, LEAK.")) // Spoiler, ****.
+
+chat.addDictionary("games", words: ["boss", "ending"])
+print(chat.clean("Boss ending"))    // **** ******
+chat.remove("boss")
+print(chat.clean("Boss ending"))    // Boss ******
+chat.loadDictionary("games")
+print(chat.clean("Boss ending"))    // **** ******
+chat.reset()
+print(chat.words.count)             // 253
+```
+
+- **Active words.** Inspect `words`, edit with `add` and `remove`, or empty with `clearList()`. Entries are lowercased and deduplicated. Empty entries are ignored.
+- **Exceptions.** `allow` skips words in all three operations. `disallow` removes exceptions. The `allowlist` survives dictionary changes and `reset()`. Use `clearAllowlist()` to clear it.
+- **Named lists.** `addDictionary` saves and activates a snapshot. `dictionary("games")` reads it without switching. `removeDictionary("games")` deletes the snapshot while keeping active words. Unknown names fall back to English. `reset()` loads `"en"`. Supply your own lists for other languages.
+
+## What matches?
+
+Matching ignores case and compares **whole tokens**. Whitespace (including tabs and line breaks), commas and periods separate tokens. Other punctuation stays attached. With `spoiler` on the list, `Spoiler,` matches, while `spoilers`, `spoiler!` and `spoiler-free` pass through.
+
+Masking repeats the replacement once per hidden Swift `Character`. An empty replacement uses `*`. The visible prefix keeps its original case and is limited to the word length. These Unicode and whitespace rules [differ slightly from upstream](docs/Swift.md#usage).
+
+A word list can miss disguised spellings, phrases and context, and can flag harmless uses. Test your own examples before using the result to block posts. Run `swift test` in this repository to check the Swift implementation and its dictionary against the upstream JSON.
+
+## License and attribution
+
+The Swift port and upstream code use the [MIT license](LICENSE). Copyright (c) 2017 Nathachai Thongniran. Keep the full copyright and permission notice when redistributing the software.
+
+The English dictionary reproduces upstream’s adaptation of the [Shutterstock / LDNOOBW list](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) under [CC BY 4.0](docs/CC-BY-4.0.txt). This port converts JSON to Swift literals without changing entries. Include the [dictionary attribution and license](docs/Swift.md#attribution-and-redistribution) in redistributions, including app acknowledgments.
+
+---
+
+## Upstream JavaScript documentation
 
 [![npm version](https://badge.fury.io/js/leo-profanity.svg)](https://badge.fury.io/js/leo-profanity)
 [![Download - npm](https://img.shields.io/npm/dt/leo-profanity.svg)](https://www.npmjs.com/package/leo-profanity)
