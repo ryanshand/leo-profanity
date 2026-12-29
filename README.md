@@ -1,5 +1,7 @@
 # leo-profanity
 
+**Swift Package Manager** — [Install and use LeoProfanity for Swift](docs/Swift.md). The offline Swift library supports checking, masking, match reporting, custom dictionaries and allowlists. See the [license and dictionary credits](docs/Swift.md#attribution-and-redistribution).
+
 [![npm version](https://badge.fury.io/js/leo-profanity.svg)](https://badge.fury.io/js/leo-profanity)
 [![Download - npm](https://img.shields.io/npm/dt/leo-profanity.svg)](https://www.npmjs.com/package/leo-profanity)
 [![License - npm](https://img.shields.io/npm/l/leo-profanity.svg)](http://opensource.org/licenses/MIT)

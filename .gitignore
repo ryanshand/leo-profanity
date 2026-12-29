@@ -24,3 +24,7 @@ npm-debug.log
 
 # stryker temp files
 .stryker-tmp
+
+# Swift Package Manager
+.build/
+.swiftpm/
